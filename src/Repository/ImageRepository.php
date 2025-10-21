@@ -21,28 +21,47 @@ class ImageRepository extends ServiceEntityRepository
         parent::__construct($registry, Image::class);
     }
 
-//    /**
-//     * @return Image[] Returns an array of Image objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('i')
-//            ->andWhere('i.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('i.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Récupère toutes les images triées par date de création décroissante
+     *
+     * @return Image[] Returns an array of Image objects
+     */
+    public function findAllOrderedByDate(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->orderBy('i.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findOneBySomeField($value): ?Image
-//    {
-//        return $this->createQueryBuilder('i')
-//            ->andWhere('i.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Récupère les images récentes (limitées)
+     *
+     * @param int $limit Nombre maximum d'images à retourner
+     * @return Image[] Returns an array of Image objects
+     */
+    public function findRecent(int $limit = 10): array
+    {
+        return $this->createQueryBuilder('i')
+            ->orderBy('i.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Recherche des images par texte
+     *
+     * @param string $searchTerm Terme de recherche
+     * @return Image[] Returns an array of Image objects
+     */
+    public function searchByText(string $searchTerm): array
+    {
+        return $this->createQueryBuilder('i')
+            ->where('i.imageText LIKE :term')
+            ->setParameter('term', '%' . $searchTerm . '%')
+            ->orderBy('i.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }
